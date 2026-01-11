@@ -29,6 +29,8 @@ yarn-error.log*
 # database
 /data/*.sqlite
 /data/*.sqlite-journal
+/data/*.sqlite-shm
+/data/*.sqlite-wal
 
 # vercel
 .vercel
