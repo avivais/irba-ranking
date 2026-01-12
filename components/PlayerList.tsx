@@ -5,6 +5,7 @@ import {
   closestCenter,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -44,6 +45,7 @@ function SortableItem({ player, rank }: { player: string; rank: number }) {
       style={style}
       {...attributes}
       {...listeners}
+      data-draggable
       className="bg-white border border-gray-200 rounded-lg p-4 mb-3 shadow-sm hover:shadow-md transition-shadow flex items-center gap-3 cursor-grab active:cursor-grabbing"
     >
       <div className="flex items-center gap-3 flex-shrink-0">
@@ -73,7 +75,17 @@ function SortableItem({ player, rank }: { player: string; rank: number }) {
 
 export default function PlayerList({ players, onChange }: PlayerListProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 200,
+        tolerance: 5,
+      },
+    }),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })

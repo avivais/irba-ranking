@@ -49,7 +49,7 @@ export async function GET() {
 
       leaderboard.push({
         player,
-        avgPosition: Math.round(avgPosition * 100) / 100, // Round to 2 decimal places
+        avgPosition: Math.round(avgPosition * 10) / 10, // Round to 1 decimal place
         rank: 0, // Will be set after sorting
       })
     }

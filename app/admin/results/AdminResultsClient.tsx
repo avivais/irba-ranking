@@ -11,6 +11,7 @@ export default function AdminResultsClient() {
   const [error, setError] = useState('')
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [isResetting, setIsResetting] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     fetchData()
@@ -77,6 +78,22 @@ export default function AdminResultsClient() {
     }
   }
 
+  async function handleCopyToClipboard() {
+    if (!data || data.leaderboard.length === 0) return
+
+    const text = data.leaderboard
+      .map(entry => `${entry.player}, ${entry.rank}`)
+      .join('\n')
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error)
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
@@ -104,29 +121,29 @@ export default function AdminResultsClient() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8 px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
+        <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 md:p-8">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">
               תוצאות דירוג 🏀
             </h1>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-2 sm:gap-4">
               <button
                 onClick={() => router.push('/')}
-                className="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium"
+                className="px-3 py-2 text-sm sm:text-base text-gray-700 hover:text-gray-900 font-medium"
               >
                 חזרה לאתר
               </button>
               {data && data.totalRankings > 0 && (
                 <button
                   onClick={() => setShowResetConfirm(true)}
-                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
+                  className="px-3 py-2 text-sm sm:text-base bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
                 >
                   אפס נתונים
                 </button>
               )}
               <button
                 onClick={handleLogout}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+                className="px-3 py-2 text-sm sm:text-base bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
               >
                 התנתק
               </button>
@@ -149,9 +166,17 @@ export default function AdminResultsClient() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                    דירוג כללי
-                  </h2>
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-bold text-gray-900">
+                      דירוג כללי
+                    </h2>
+                    <button
+                      onClick={handleCopyToClipboard}
+                      className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors text-sm sm:text-base"
+                    >
+                      {copied ? 'הועתק!' : 'העתק ללוח'}
+                    </button>
+                  </div>
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="bg-gray-100">
@@ -160,6 +185,9 @@ export default function AdminResultsClient() {
                         </th>
                         <th className="border border-gray-300 px-4 py-3 text-right font-bold text-gray-900">
                           שחקן
+                        </th>
+                        <th className="border border-gray-300 px-4 py-3 text-right font-bold text-gray-900">
+                          ממוצע מיקום
                         </th>
                       </tr>
                     </thead>
@@ -174,6 +202,9 @@ export default function AdminResultsClient() {
                           </td>
                           <td className="border border-gray-300 px-4 py-3 text-right font-medium text-gray-900">
                             {entry.player}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-3 text-center font-medium text-gray-700">
+                            {entry.avgPosition.toFixed(1)}
                           </td>
                         </tr>
                       ))}

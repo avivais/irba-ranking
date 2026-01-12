@@ -17,3 +17,10 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Prevent scrolling during drag on mobile */
+[data-draggable] {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
